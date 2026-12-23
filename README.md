@@ -8,7 +8,7 @@ One USB-C power supply feeds eight runs of 5 V, each ending in an [LMB adapter b
 
 ## Wiring
 
-- **Supply:** any USB-C supply that gives 5 V at 2 A or 3 A. The green light comes on when the board has power.
+- **Supply:** any USB-C supply that gives 5 V at 2 A or 3 A. The blue light comes on when the board has power.
 - **Outputs 1 to 8:** + and − are printed next to each terminal. Each output has its own resettable fuse, rated 350 mA at room temperature and less when warm. Plan on 250 mA. After a short, unplug the supply for a few seconds to reset it.
 - **Second board:** connect OUT on the first board to IN on the second, + to + and − to −, with 22 AWG wire or thicker. With the boards in a row the wires run straight across.
 

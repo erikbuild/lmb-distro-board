@@ -20,6 +20,7 @@ USB-C ── fuse ── one-way switch ──┬── 8 × (resettable fuse �
 - A fuse in a holder: Keystone 3568, on hand. It takes MINI blade fuses.
 - Eight 2-way terminals: Phoenix Contact 1985823, on hand. These are fixed screw blocks, 3.81 mm pitch, side entry, 13.5 A, 16-30 AWG.
 - IN and OUT to link two boards, with one supply feeding both.
+- A blue power LED, instead of the green one first planned.
 - Every board blocks current from flowing back out of its USB-C port. The boards are all identical and any one can be first.
 
 ## Requirements
@@ -45,7 +46,7 @@ Items marked † are Claude's choices. Change any of them.
 | Output fuses † | 1206 resettable, 0.35 A, Brightking SMD1206B035TF/16 | C269114 | One per output. 1.2 Ω at most, which requirement 1 depends on. |
 | Reversed-wire guards † | AO4407A P-channel MOSFET, on IN and on OUT | C2841482 | The same circuit as Q1 on the adapter board, in a larger part. The one on OUT was added on 2026-12-23 after Erik approved this spec: without it, swapped link wires break requirement 6 when the supply is on the second board. |
 | Terminals, IN and OUT † | Phoenix Contact 1985823 | on hand | The same part as the outputs, so 10 per board. |
-| Power LED † | Green, 0603, on the 5 V bus | C12624 | Lit when the board has power from USB-C or from the link. |
+| Power LED | Blue, 0603, on the 5 V bus | C2288 | Lit when the board has power from USB-C or from the link. |
 | Bulk capacitor † | 100 µF, 1206, on the 5 V bus | C15008 | The USB-C side gets no more than 10 µF, which is the USB limit. |
 
 ### Fuses

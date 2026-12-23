@@ -38,7 +38,7 @@ ASSEMBLED_PARTS = {
     "C1": ("4.7uF", "Capacitor_SMD:C_0805_2012Metric", "C1779"),
     "C2": ("100uF", "Capacitor_SMD:C_1206_3216Metric", "C15008"),
     "C3": ("3.3nF", "Capacitor_SMD:C_0603_1608Metric", "C1613"),
-    "D1": ("Green", "LED_SMD:LED_0603_1608Metric", "C12624"),
+    "D1": ("Blue", "LED_SMD:LED_0603_1608Metric", "C2288"),
 }
 
 

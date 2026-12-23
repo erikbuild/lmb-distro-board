@@ -44,7 +44,7 @@
 | C1 | 4.7 µF 25 V | C1779 | 0805 |
 | C2 | 100 µF 6.3 V | C15008 | 1206 |
 | C3 | 3.3 nF | C1613 | 0603 |
-| D1 | green LED | C12624 | 0603 |
+| D1 | blue LED, KT-0603B | C2288 | 0603 |
 | H1-H4 | M3 hole | none | `MountingHole:MountingHole_3.2mm_M3` |
 
 | Net | Pins |
