@@ -52,3 +52,16 @@ def read_board_texts(path):
     if len(texts) != board.count("(gr_text "):
         raise ValueError(f"{path.name}: unsupported text format")
     return [(text, float(x) - origin_x, origin_y - float(y), layer) for text, x, y, layer in texts]
+
+
+def export_footprint_copper(path, directory):
+    """Returns a top copper gerber of one footprint alone, with its center at (0, 0)."""
+    footprint = re.sub(r'\(property "Reference" "[^"]*"', '(property "Reference" "U1"', path.read_text())
+    board = directory / "footprint.kicad_pcb"
+    board.write_text('(kicad_pcb (version 20260206) (generator "tests") (general (thickness 1.6)) (paper "A4")\n'
+                     '(layers (0 "F.Cu" signal) (2 "B.Cu" signal) (13 "F.Paste" user) (5 "F.SilkS" user)\n'
+                     '(1 "F.Mask" user) (25 "Edge.Cuts" user) (31 "F.CrtYd" user) (35 "F.Fab" user))\n'
+                     f'{footprint})\n')
+    run_kicad("pcb", "export", "gerbers", "--layers", "F.Cu", "--disable-aperture-macros", "--no-protel-ext",
+              "--output", f"{directory}/", board)
+    return directory / "footprint-F_Cu.gbr"
