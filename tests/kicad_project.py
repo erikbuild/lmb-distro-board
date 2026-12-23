@@ -4,6 +4,7 @@
 import os
 import re
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,11 +38,19 @@ def export_fabrication_files(directory):
 
 def export_part_model(reference, directory):
     """Returns the 3D model's corner points as (x, y, z), with the board's drill/place origin as (0, 0)."""
-    path = directory / f"{reference}.stl"
+    folder = directory / reference
+    folder.mkdir()
+    path = folder / "part.stl"
     run_kicad("pcb", "export", "stl", "--drill-origin", "--no-board-body", "--component-filter", reference,
               "--output", path, BOARD)
     return {tuple(map(float, line.split()[1:])) for line in path.read_text().splitlines()
             if line.split()[:1] == ["vertex"]}
+
+
+def export_part_models(references, directory):
+    """Returns {reference: corner points}. Each part gets its own folder, because exports sharing one mix up parts."""
+    with ThreadPoolExecutor() as pool:
+        return dict(zip(references, pool.map(lambda reference: export_part_model(reference, directory), references)))
 
 
 def read_board_texts(path):
