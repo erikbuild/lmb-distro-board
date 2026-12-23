@@ -23,10 +23,10 @@ def run_kicad(*arguments):
     return result.stdout
 
 
-def export_fabrication_files(directory):
+def export_fabrication_files(directory, *gerber_options):
     """Writes gerbers and drills with the board's drill/place origin as (0, 0). Returns {layer: path}."""
     run_kicad("pcb", "export", "gerbers", "--layers", ",".join(GERBER_LAYERS), "--use-drill-file-origin",
-              "--disable-aperture-macros", "--no-protel-ext", "--output", f"{directory}/", BOARD)
+              "--disable-aperture-macros", "--no-protel-ext", *gerber_options, "--output", f"{directory}/", BOARD)
     files = {layer: directory / f"{BOARD.stem}-{FILE_LAYER_NAMES.get(layer, layer).replace('.', '_')}.gbr"
              for layer in GERBER_LAYERS}
     run_kicad("pcb", "export", "drill", "--drill-origin", "plot", "--excellon-separate-th",

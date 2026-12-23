@@ -39,7 +39,7 @@
 | F11-F18 | 0.35 A resettable, SMD1206B035TF/16 | C269114 | `Device:Polyfuse`, `Fuse:Fuse_1206_3216Metric` |
 | J2 IN, J3 OUT, J11-J18 | Phoenix 1985823 | on hand | `Connector:Screw_Terminal_01x02`, `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1-2-3.81_1x02_P3.81mm_Horizontal` |
 | R1, R2 | 5.1 kΩ | C23186 | 0603 |
-| R3 / R4 / R5 | 330 kΩ / 56 kΩ / 100 kΩ | C23137 / C23206 / C25803 | 0603 |
+| R3 / R4 / R5 | 200 kΩ / 36 kΩ / 56 kΩ | C25811 / C23147 / C23206 | 0603 |
 | R6 | 1 kΩ | C21190 | 0603 |
 | C1 | 4.7 µF 25 V | C1779 | 0805 |
 | C2 | 100 µF 6.3 V | C15008 | 1206 |
@@ -67,7 +67,8 @@ Q2 was added during the build. Without it, swapped link wires put −5 V on the 
 
 Why these values, from the LM73100 datasheet:
 
-- R3 to R5 turn U1 on at 3.74 V and cut it off at 5.83 V. With 1 % parts the cut-off is between 5.66 V and 6.04 V.
+- R3 to R5 turn U1 on at 3.8 V and cut it off at 6.3 V. With 1 % parts the cut-off is between 6.07 V and 6.48 V.
+- After a cut-off, U1 comes back on only below a lower voltage, at least 5.52 V with these values. The first values, 330 kΩ, 56 kΩ and 100 kΩ, needed as little as 5.15 V, so a spike could have left the board off with a legal supply. The final review found this.
 - C3 gives 0.6 V/ms, so charging 200 µF on two boards draws about 0.12 A.
 
 ## Placement

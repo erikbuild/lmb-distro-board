@@ -15,8 +15,9 @@ from kicad_project import SCHEMATIC, run_kicad
 USB_SIDE_NETS = {"VBUS", "FUSED"}
 BUS_SIDE_NETS = {"5V", "LINK_IN", "LINK_OUT"} | {f"OUT{number}" for number in range(1, 9)}
 
-# LM73100 EN/UVLO and OVLO rising thresholds, and the tolerance of the resistors that divide the input.
-THRESHOLDS = (1.183, 1.223)
+# LM73100 EN/UVLO and OVLO thresholds, and the tolerance of the resistors that divide the input.
+RISING_THRESHOLDS = (1.183, 1.223)
+FALLING_THRESHOLDS = (1.076, 1.116)
 RESISTOR_ERRORS = (0.99, 1.01)
 
 
@@ -53,13 +54,15 @@ class Connections(unittest.TestCase):
         def ohms(part):
             return float(self.netlist.findtext(f"components/comp[@ref='{part}']/value").removesuffix("k")) * 1000
 
-        turn_on, cut_off = [], []
-        for threshold, *errors in product(THRESHOLDS, *[RESISTOR_ERRORS] * 3):
+        turn_on, cut_off, recover = [], [], []
+        for rising, falling, *errors in product(RISING_THRESHOLDS, FALLING_THRESHOLDS, *[RESISTOR_ERRORS] * 3):
             r3, r4, r5 = (ohms(part) * error for part, error in zip(("R3", "R4", "R5"), errors))
-            turn_on.append(threshold * (r3 + r4 + r5) / (r4 + r5))
-            cut_off.append(threshold * (r3 + r4 + r5) / r5)
+            turn_on.append(rising * (r3 + r4 + r5) / (r4 + r5))
+            cut_off.append(rising * (r3 + r4 + r5) / r5)
+            recover.append(falling * (r3 + r4 + r5) / r5)
         self.assertLess(max(turn_on), 4.2)
-        self.assertGreater(min(cut_off), 5.5)
+        # USB allows up to 5.5 V. U1 must accept that, also after a spike has made it cut off.
+        self.assertGreater(min(recover), 5.5)
         self.assertLess(max(cut_off), 6.5)
 
 

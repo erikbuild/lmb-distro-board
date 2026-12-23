@@ -28,6 +28,8 @@ POWER_PATHS = {
 }
 # J1's two power contacts are 0.6 mm wide and carry half of the current each, so wide copper starts further from them.
 USB_PATH, USB_CONTACT_REACH = "J1.A4 J1.A9 F1.1", 0.6
+# U1's strips leave between its corner pads, where nothing wider than 0.3 mm fits.
+STRIP_EXIT = 0.5
 OUTPUT_PATHS = [f"C2.1 F1{number}.1" for number in range(1, 9)] + [f"F1{number}.2 J1{number}.1" for number in range(1, 9)]
 
 
@@ -62,6 +64,14 @@ class Copper(unittest.TestCase):
         intended = [pins(text) for text in NETS.values()] + [{pin} for pin in pins(UNCONNECTED_PINS)]
         self.assertCountEqual(joined_pads(list(self.layers.values()), self.holes, PIXEL), intended)
 
+    def test_copper_fill_is_up_to_date(self):
+        # The export for ordering fills the zones again. It must not change what the other tests checked.
+        with tempfile.TemporaryDirectory() as directory:
+            files = export_fabrication_files(Path(directory), "--check-zones")
+            for layer, shapes in self.layers.items():
+                with self.subTest(layer=layer):
+                    self.assertEqual(read_labeled_gerber(files[layer]), shapes)
+
     def assert_paths_are_wide(self, layer, paths, half_width, extra_reach=0.1):
         # Copper this wide keeps its middle when its edges are cut back, and the middle ends within that distance
         # of the pads.
@@ -83,6 +93,16 @@ class Copper(unittest.TestCase):
 
     def test_outputs_are_wide_enough(self):
         self.assert_paths_are_wide("F.Cu", OUTPUT_PATHS, HALF_OUTPUT_WIDTH)
+
+    def test_wide_copper_reaches_both_ends_of_u1s_strips(self):
+        areas = connected_areas(narrowed(self.pixels["F.Cu"], HALF_POWER_WIDTH, PIXEL))
+        for strip, partner in (("5", ("C1", "1")), ("6", ("C2", "1"))):
+            left, bottom, right, top = extent(self.pads["F.Cu"]["U1", strip][0])
+            partner_pixels = near(self.pads["F.Cu"][partner], HALF_POWER_WIDTH + 0.1)
+            for y in (bottom, top):
+                with self.subTest(strip=strip, y=round(y, 2)):
+                    end = near([Flash((left + right) / 2, y, 0, 0, False)], HALF_POWER_WIDTH + STRIP_EXIT)
+                    self.assertTrue(any(not area.isdisjoint(end) and not area.isdisjoint(partner_pixels) for area in areas))
 
     def test_u1_carries_current_from_both_ends_of_its_strips(self):
         for strip, partner in (("5", ("F1", "2")), ("6", ("C2", "1"))):
