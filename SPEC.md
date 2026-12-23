@@ -9,7 +9,7 @@ One USB-C power supply feeds eight two-wire runs of 5 V. Each run goes to an [LM
 ```
 USB-C ── fuse ── one-way switch ──┬── 8 × (resettable fuse ── 2-way terminal) ── adapter boards
                                   │
-     IN ── reversed-wire guard ───┼─── OUT
+     IN ── reversed-wire guard ───┼─── reversed-wire guard ── OUT
                                   │
                               power LED
 ```
@@ -43,7 +43,7 @@ Items marked † are Claude's choices. Change any of them.
 | Main fuse † | MINI blade, 3 A | buy | See below. |
 | One-way switch † | TI LM73100 | C3210761 | Blocks reverse current even with its input unpowered. 45 mΩ at most, 5.5 A. Also cuts off above about 6 V. |
 | Output fuses † | 1206 resettable, 0.35 A, Brightking SMD1206B035TF/16 | C269114 | One per output. 1.2 Ω at most, which requirement 1 depends on. |
-| Reversed-wire guard † | AO4407A P-channel MOSFET, on IN | C2841482 | The same circuit as Q1 on the adapter board, in a larger part. |
+| Reversed-wire guards † | AO4407A P-channel MOSFET, on IN and on OUT | C2841482 | The same circuit as Q1 on the adapter board, in a larger part. The one on OUT was added on 2026-12-23 after Erik approved this spec: without it, swapped link wires break requirement 6 when the supply is on the second board. |
 | Terminals, IN and OUT † | Phoenix Contact 1985823 | on hand | The same part as the outputs, so 10 per board. |
 | Power LED † | Green, 0603, on the 5 V bus | C12624 | Lit when the board has power from USB-C or from the link. |
 | Bulk capacitor † | 100 µF, 1206, on the 5 V bus | C15008 | The USB-C side gets no more than 10 µF, which is the USB limit. |
@@ -59,7 +59,7 @@ Items marked † are Claude's choices. Change any of them.
 - OUT on the first board goes to IN on the second. Use 22 AWG wire or thicker.
 - The first board's fuse covers both boards.
 - Either board can have the supply. Power also flows from the second board to the first.
-- The guard on IN does not help if the link wires are swapped while both boards have their own supply. The fuses or the supplies then have to cut off.
+- The guards do not help if the link wires are swapped while both boards have their own supply. The fuses or the supplies then have to cut off.
 
 ### Voltage at the terminals
 

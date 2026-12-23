@@ -13,7 +13,7 @@ from design import ASSEMBLED_PARTS, NETS, TERMINALS, UNCONNECTED_PINS, pins
 from kicad_project import SCHEMATIC, run_kicad
 
 USB_SIDE_NETS = {"VBUS", "FUSED"}
-BUS_SIDE_NETS = {"5V", "LINK_IN"} | {f"OUT{number}" for number in range(1, 9)}
+BUS_SIDE_NETS = {"5V", "LINK_IN", "LINK_OUT"} | {f"OUT{number}" for number in range(1, 9)}
 
 # LM73100 EN/UVLO and OVLO rising thresholds, and the tolerance of the resistors that divide the input.
 THRESHOLDS = (1.183, 1.223)
@@ -44,7 +44,10 @@ class Connections(unittest.TestCase):
     def test_every_output_has_its_own_fuse(self):
         for number in range(1, 9):
             self.assertEqual(self.nets[f"OUT{number}"], {(f"F1{number}", "2"), (f"J1{number}", "1")})
-        self.assertEqual({pin for pin in self.nets["5V"] if pin[0] in TERMINALS}, {("J3", "2")})
+
+    def test_no_terminal_reaches_the_bus_directly(self):
+        # Swapped link wires put -5 V on a terminal. U1's output can take only -0.3 V.
+        self.assertEqual({part for part, _ in self.nets["5V"]} & TERMINALS, set())
 
     def test_input_voltage_limits(self):
         def ohms(part):

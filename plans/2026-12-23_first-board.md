@@ -4,7 +4,7 @@
 
 **Goal:** A KiCad 10 project and production files for the distro board in `SPEC.md`, ready to order from JLCPCB.
 
-**Architecture:** USB-C feeds a blade fuse, then an LM73100 one-way switch, then a 5 V bus. The bus feeds eight fused outputs and OUT directly, and IN joins it through a P-channel MOSFET. Two layers: power zones and all parts on top, ground on the bottom.
+**Architecture:** USB-C feeds a blade fuse, then an LM73100 one-way switch, then a 5 V bus. The bus feeds eight fused outputs, and IN and OUT join it through P-channel MOSFETs. Two layers: power zones and all parts on top, ground on the bottom.
 
 **Tech Stack:** KiCad 10.0.8 (`kicad-cli`, `pcbnew`), Python 3 standard library for the tests.
 
@@ -35,7 +35,7 @@
 | J1 | HRO TYPE-C-31-M-12 | C165948 | `Connector:USB_C_Receptacle_USB2.0_16P`, `Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12` |
 | F1 | Keystone 3568 with MINI 3 A fuse | on hand | `Device:Fuse`, `Fuse:Fuseholder_Blade_Mini_Keystone_3568` |
 | U1 | LM73100RPWR | C3210761 | drawn here (Tasks 2 and 3) |
-| Q1 | AO4407A | C2841482 | `Transistor_FET:IRF7404` (same pins), `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` |
+| Q1, Q2 | AO4407A | C2841482 | `Transistor_FET:IRF7404` (same pins), `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` |
 | F11-F18 | 0.35 A resettable, SMD1206B035TF/16 | C269114 | `Device:Polyfuse`, `Fuse:Fuse_1206_3216Metric` |
 | J2 IN, J3 OUT, J11-J18 | Phoenix 1985823 | on hand | `Connector:Screw_Terminal_01x02`, `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1-2-3.81_1x02_P3.81mm_Horizontal` |
 | R1, R2 | 5.1 kΩ | C23186 | 0603 |
@@ -53,14 +53,17 @@
 | `FUSED` | F1.2, U1.5 (IN), C1.1, R3.1 |
 | `UVLO` | R3.2, R4.1, U1.1 |
 | `OVLO` | R4.2, R5.1, U1.2 |
-| `5V` | U1.6 (OUT), Q1.1 Q1.2 Q1.3 (source), C2.1, R6.1, J3.2, F11.1 to F18.1 |
+| `5V` | U1.6 (OUT), Q1.1 Q1.2 Q1.3 and Q2.1 Q2.2 Q2.3 (source), C2.1, R6.1, F11.1 to F18.1 |
 | `LINK_IN` | J2.1, Q1.5 to Q1.8 (drain) |
+| `LINK_OUT` | J3.2, Q2.5 to Q2.8 (drain) |
 | `OUT1` to `OUT8` | F11.2 and J11.1, to F18.2 and J18.1 |
 | `CC1`, `CC2` | J1.A5 and R1.1, J1.B5 and R2.1 |
 | `DVDT` | U1.7, C3.1 |
 | `LED` | R6.2, D1.2 (anode) |
-| `GND` | J1 A1 A12 B1 B12 SH, U1.4 (PGTH), U1.8, U1.9 (IMON), Q1.4 (gate), J2.2, J3.1, J11.2 to J18.2, R1.2, R2.2, R5.2, C1.2, C2.2, C3.2, D1.1 |
+| `GND` | J1 A1 A12 B1 B12 SH, U1.4 (PGTH), U1.8, U1.9 (IMON), Q1.4 and Q2.4 (gate), J2.2, J3.1, J11.2 to J18.2, R1.2, R2.2, R5.2, C1.2, C2.2, C3.2, D1.1 |
 | not connected | U1.3 (PG), U1.10 (DNC), J1 A6 A7 A8 B6 B7 B8 |
+
+Q2 was added during the build. Without it, swapped link wires put −5 V on the first board's bus when the supply is on the second board, and U1's output tolerates −0.3 V.
 
 Why these values, from the LM73100 datasheet:
 
@@ -83,6 +86,7 @@ Millimetres from the top-left corner of a 60 × 40 mm outline, y down. Parts can
 | F1 | pin 1 at 14.5, 13.5 | 0 | |
 | U1 | 32, 15 | 0 | IN strip faces F1 |
 | Q1 | 14, 25.5 | 180 | Drain faces J2 |
+| Q2 | 45.6, 23.6 | 0 | Drain faces J3 |
 | C1, R3-R5 | left of U1 | | C1 closest |
 | C3, C2 | right of U1 | | |
 | D1, R6 | near 47, 15 | | |
@@ -211,8 +215,8 @@ def test_design_rules_and_schematic_parity(self):   # no violations, nothing unc
 def test_copper_joins_exactly_the_intended_pads(self):
     # joined_pads() of the exported gerbers equals the net table
 def test_power_path_is_wide(self):
-    # after narrowed(0.65 mm) the top copper still joins F1.2 to C1.1, C2.1 to J3.2,
-    # C2.1 to Q1's source side, and J2.1 to Q1's drain side
+    # after narrowed(0.65 mm) the top copper still joins F1.2 to C1.1, C2.1 to Q1's and Q2's
+    # source sides, J2.1 to Q1's drain side, and J3.2 to Q2's drain side
 def test_outputs_are_wide_enough(self):             # tracks on OUT1 to OUT8 are at least 0.8 mm
 ```
 
