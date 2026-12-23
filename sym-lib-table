@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "LMBDistroBoard")(type "KiCad")(uri "${KIPRJMOD}/LMBDistroBoard.kicad_sym")(options "")(descr "Parts drawn for this board"))
+)

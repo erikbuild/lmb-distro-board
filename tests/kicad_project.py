@@ -1,0 +1,54 @@
+# ABOUTME: Locates the KiCad project and runs kicad-cli on it for the tests.
+# ABOUTME: Exports the same gerber and drill files that would be sent to a board house.
+
+import os
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BOARD = Path(os.environ.get("LMB_DISTRO_BOARD", ROOT / "LMBDistroBoard.kicad_pcb"))
+SCHEMATIC = ROOT / "LMBDistroBoard.kicad_sch"
+KICAD_CLI = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+
+GERBER_LAYERS = ("F.Cu", "B.Cu", "F.Mask", "B.Mask", "F.SilkS", "B.SilkS", "Edge.Cuts")
+FILE_LAYER_NAMES = {"F.SilkS": "F.Silkscreen", "B.SilkS": "B.Silkscreen"}
+
+
+def run_kicad(*arguments):
+    result = subprocess.run([KICAD_CLI, *map(str, arguments)], capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(f"kicad-cli {' '.join(map(str, arguments))}\n{result.stdout}{result.stderr}")
+    return result.stdout
+
+
+def export_fabrication_files(directory):
+    """Writes gerbers and drills with the board's drill/place origin as (0, 0). Returns {layer: path}."""
+    run_kicad("pcb", "export", "gerbers", "--layers", ",".join(GERBER_LAYERS), "--use-drill-file-origin",
+              "--disable-aperture-macros", "--no-protel-ext", "--output", f"{directory}/", BOARD)
+    files = {layer: directory / f"{BOARD.stem}-{FILE_LAYER_NAMES.get(layer, layer).replace('.', '_')}.gbr"
+             for layer in GERBER_LAYERS}
+    run_kicad("pcb", "export", "drill", "--drill-origin", "plot", "--excellon-separate-th",
+              "--output", f"{directory}/", BOARD)
+    files["plated drills"] = directory / f"{BOARD.stem}-PTH.drl"
+    files["unplated drills"] = directory / f"{BOARD.stem}-NPTH.drl"
+    return files
+
+
+def export_part_model(reference, directory):
+    """Returns the 3D model's corner points as (x, y, z), with the board's drill/place origin as (0, 0)."""
+    path = directory / f"{reference}.stl"
+    run_kicad("pcb", "export", "stl", "--drill-origin", "--no-board-body", "--component-filter", reference,
+              "--output", path, BOARD)
+    return {tuple(map(float, line.split()[1:])) for line in path.read_text().splitlines()
+            if line.split()[:1] == ["vertex"]}
+
+
+def read_board_texts(path):
+    """Returns the board's own texts as (text, x, y, layer), positioned like the fabrication files."""
+    board = path.read_text()
+    origin_x, origin_y = map(float, re.search(r"\(aux_axis_origin ([-\d.]+) ([-\d.]+)\)", board).groups())
+    texts = re.findall(r'\(gr_text "([^"]*)"\s+\(at ([-\d.]+) ([-\d.]+)(?: [-\d.]+)?\)\s+\(layer "([^"]+)"', board)
+    if len(texts) != board.count("(gr_text "):
+        raise ValueError(f"{path.name}: unsupported text format")
+    return [(text, float(x) - origin_x, origin_y - float(y), layer) for text, x, y, layer in texts]
