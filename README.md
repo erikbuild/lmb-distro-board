@@ -60,6 +60,28 @@ JLCPCB does not solder these:
 
 The openings of the terminal blocks face the edges of the board.
 
+## Parts
+
+All parts are standard parts from other makers, with public datasheets. JLCPCB solders the ones with an LCSC number. The main fuse is a MINI blade fuse of any make.
+
+| Parts | Maker and part number | LCSC | Datasheet |
+|---|---|---|---|
+| J1 | Korean Hroparts Elec TYPE-C-31-M-12, USB-C socket | C165948 | [datasheet](https://www.lcsc.com/datasheet/C165948.pdf) |
+| F1 | Keystone 3568, holder for a MINI blade fuse | | [datasheet](https://www.keyelco.com/userAssets/file/K75p48.pdf) |
+| U1 | Texas Instruments LM73100RPWR, one-way switch | C3210761 | [datasheet](https://www.ti.com/lit/ds/symlink/lm7310.pdf) |
+| Q1, Q2 | UMW AO4407A, P-channel MOSFET | C2841482 | [datasheet](https://www.lcsc.com/datasheet/C2841482.pdf) |
+| F11 to F18 | Brightking SMD1206B035TF/16, 0.35 A resettable fuse | C269114 | [datasheet](https://www.lcsc.com/datasheet/C269114.pdf) |
+| J2, J3, J11 to J18 | Phoenix Contact 1985823, 2-way terminal block | | [datasheet](https://www.phoenixcontact.com/us/products/1985823/pdf) |
+| R1, R2 | UNI-ROYAL 0603WAF5101T5E, 5.1 kΩ | C23186 | [datasheet](https://www.lcsc.com/datasheet/C23186.pdf) |
+| R3 | UNI-ROYAL 0603WAF2003T5E, 200 kΩ | C25811 | [datasheet](https://www.lcsc.com/datasheet/C25811.pdf) |
+| R4 | UNI-ROYAL 0603WAF3602T5E, 36 kΩ | C23147 | [datasheet](https://www.lcsc.com/datasheet/C23147.pdf) |
+| R5 | UNI-ROYAL 0603WAF5602T5E, 56 kΩ | C23206 | [datasheet](https://www.lcsc.com/datasheet/C23206.pdf) |
+| R6 | UNI-ROYAL 0603WAF1001T5E, 1 kΩ | C21190 | [datasheet](https://www.lcsc.com/datasheet/C21190.pdf) |
+| C1 | Samsung CL21A475KAQNNNE, 4.7 µF 25 V | C1779 | [datasheet](https://www.lcsc.com/datasheet/C1779.pdf) |
+| C2 | Samsung CL31A107MQHNNNE, 100 µF 6.3 V | C15008 | [datasheet](https://www.lcsc.com/datasheet/C15008.pdf) |
+| C3 | Samsung CL10B332KB8NNNC, 3.3 nF 50 V | C1613 | [datasheet](https://www.lcsc.com/datasheet/C1613.pdf) |
+| D1 | Hubei KENTO KT-0603B, blue LED | C2288 | [datasheet](https://www.lcsc.com/datasheet/C2288.pdf) |
+
 ## Updating the renders
 
 ```bash
