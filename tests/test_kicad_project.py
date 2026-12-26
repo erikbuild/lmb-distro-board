@@ -1,11 +1,13 @@
-# ABOUTME: Unit tests for reading labels out of a KiCad board file.
+# ABOUTME: Unit tests for reading labels out of a KiCad board file, and for reading its design rule report.
 # ABOUTME: Uses a small hand-written board with known positions.
 
+import base64
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from kicad_project import read_board_texts
+from kicad_project import overlapping_silkscreen, read_board_texts
 
 BOARD = """(kicad_pcb
 	(setup
@@ -29,6 +31,16 @@ BOARD = """(kicad_pcb
 """
 
 
+def outlined_label(text, position, layer):
+    """Returns a footprint that draws a label as outlines and records its text, as the label plugin writes it."""
+    record = {"document": {"objects": [{"kind": "shape"}, {"kind": "text", "text": text}], "output_layer": layer}}
+    field = base64.b64encode(json.dumps(record).encode()).decode()
+    return (f'\t(footprint "label"\n\t\t(layer "F.Cu")\n\t\t(at {position})\n'
+            f'\t\t(property "Reference" "label"\n\t\t\t(at 0 0 0)\n\t\t\t(layer "F.SilkS")\n\t\t)\n'
+            f'\t\t(property "KOBEE_STUDIO_DATA" "{field}"\n\t\t\t(at 0 0 0)\n\t\t\t(layer "F.SilkS")\n\t\t)\n'
+            f'\t\t(fp_poly\n\t\t\t(pts\n\t\t\t\t(xy 0 0) (xy 1 0) (xy 1 1)\n\t\t\t)\n\t\t\t(layer "{layer}")\n\t\t)\n\t)\n')
+
+
 class ReadBoardTexts(unittest.TestCase):
     def read(self, extra=""):
         with tempfile.TemporaryDirectory() as directory:
@@ -42,6 +54,37 @@ class ReadBoardTexts(unittest.TestCase):
     def test_a_text_that_cannot_be_read_is_reported(self):
         with self.assertRaises(ValueError):
             self.read('\t(gr_text "OUT"\n\t\t(layer "F.SilkS")\n\t)\n')
+
+    def test_a_label_drawn_as_outlines_is_read_from_its_footprint(self):
+        self.assertEqual(self.read(outlined_label("OUT >", "106 77.5", "B.SilkS"))[2:], [("OUT >", 6, 2.5, "B.SilkS")])
+
+    def test_a_label_with_several_lines_keeps_them(self):
+        self.assertEqual(self.read(outlined_label("LMB\nDISTRO", "101 81 90", "F.SilkS"))[2:], [("LMB\nDISTRO", 1, -1, "F.SilkS")])
+
+    def test_a_label_that_cannot_be_read_is_reported(self):
+        with self.assertRaises(ValueError):
+            self.read(outlined_label("OUT >", "106 77.5", "B.SilkS").replace("(at 106 77.5)", ""))
+
+
+def violation(kind, *descriptions):
+    """Returns a design rule violation as KiCad reports it."""
+    return {"type": kind, "severity": "warning", "items": [{"description": description} for description in descriptions]}
+
+
+class OverlappingSilkscreen(unittest.TestCase):
+    def test_names_the_parts_whose_silkscreen_overlaps(self):
+        overlap = violation("silk_overlap", "Polygon of label-1 on F.Silkscreen", "Segment of D1 on F.Silkscreen")
+        self.assertEqual(overlapping_silkscreen(overlap), {"label-1", "D1"})
+
+    def test_names_nothing_for_another_kind_of_violation(self):
+        clearance = violation("clearance", "Polygon of label-1 on F.Silkscreen", "Segment of D1 on F.Silkscreen")
+        self.assertEqual(overlapping_silkscreen(clearance), set())
+
+    def test_names_nothing_when_silkscreen_covers_something_else(self):
+        for other in ("Pad 1 [GND] of D1 on F.Cu", "Text 'IN' on F.Silkscreen"):
+            with self.subTest(other=other):
+                overlap = violation("silk_overlap", "Polygon of label-1 on F.Silkscreen", other)
+                self.assertEqual(overlapping_silkscreen(overlap), set())
 
 
 if __name__ == "__main__":

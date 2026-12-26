@@ -1,6 +1,8 @@
 # ABOUTME: Locates the KiCad project and runs kicad-cli on it for the tests.
 # ABOUTME: Exports the same gerber and drill files that would be sent to a board house.
 
+import base64
+import json
 import os
 import re
 import subprocess
@@ -53,14 +55,40 @@ def export_part_models(references, directory):
         return dict(zip(references, pool.map(lambda reference: export_part_model(reference, directory), references)))
 
 
+def read_outlined_labels(board):
+    """Returns (reference, text, x, y, layer) for the labels drawn as outlines.
+
+    Each is a footprint that keeps its text in one of its fields.
+    """
+    labels = []
+    for footprint in board.split("\n\t(footprint ")[1:]:
+        record = re.search(r'\(property "KOBEE_STUDIO_DATA" "([^"]*)"', footprint)
+        position = re.search(r"\n\t\t\(at ([-\d.]+) ([-\d.]+)", footprint)
+        if record and position:
+            reference = re.search(r'\(property "Reference" "([^"]*)"', footprint)[1]
+            label = json.loads(base64.b64decode(record[1]))["document"]
+            text = "\n".join(item["text"] for item in label["objects"] if item["kind"] == "text")
+            labels.append((reference, text, *position.groups(), label["output_layer"]))
+    return labels
+
+
+def overlapping_silkscreen(violation):
+    """Returns the parts whose silkscreen overlaps in a design rule violation. Empty for any other violation."""
+    owners = [re.fullmatch(r"\w+ of (\S+) on [FB]\.Silkscreen", item["description"]) for item in violation["items"]]
+    if violation["type"] != "silk_overlap" or not all(owners):
+        return set()
+    return {owner[1] for owner in owners}
+
+
 def read_board_texts(path):
     """Returns the board's own texts as (text, x, y, layer), positioned like the fabrication files."""
     board = path.read_text()
     origin_x, origin_y = map(float, re.search(r"\(aux_axis_origin ([-\d.]+) ([-\d.]+)\)", board).groups())
     texts = re.findall(r'\(gr_text "([^"]*)"\s+\(at ([-\d.]+) ([-\d.]+)(?: [-\d.]+)?\)\s+\(layer "([^"]+)"', board)
-    if len(texts) != board.count("(gr_text "):
+    labels = [label[1:] for label in read_outlined_labels(board)]
+    if len(texts) != board.count("(gr_text ") or len(labels) != board.count('(property "KOBEE_STUDIO_DATA" '):
         raise ValueError(f"{path.name}: unsupported text format")
-    return [(text, float(x) - origin_x, origin_y - float(y), layer) for text, x, y, layer in texts]
+    return [(text, float(x) - origin_x, origin_y - float(y), layer) for text, x, y, layer in texts + labels]
 
 
 def export_footprint_copper(path, directory):

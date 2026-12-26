@@ -18,7 +18,7 @@ BOARD_TOP = 1.6
 RESTING_HEIGHT = 0.2
 LEG_DEPTH = 0.8
 
-LABELED_PARTS = {"5V 3A MAX": "J1", "FUSE 3A": "F1", "IN": "J2", "OUT": "J3",
+LABELED_PARTS = {"5V 3A MAX": "J1", "FUSE 3A": "F1", "> IN": "J2", "OUT >": "J3",
                  **{str(number): f"J1{number}" for number in range(1, 9)}}
 
 
