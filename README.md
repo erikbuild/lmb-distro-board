@@ -2,7 +2,7 @@
 
 | Front | Back |
 |---|---|
-| ![3D render of the front: USB-C and the IN terminal on the left, the fuse holder in the middle, outputs 1 to 4 along the top, 5 to 8 along the bottom, and the OUT terminal on the right](images/front.png) | ![3D render of the back: the project's address, the author and the licence are printed in a box](images/back.png) |
+| ![3D render of the front: USB-C and the IN terminal on the left, the fuse holder in the middle, outputs 1 to 4 along the top, 5 to 8 along the bottom, and the OUT terminal on the right](images/front.png) | ![3D render of the back: the open source hardware gear, and a box with the project's address, the author and the licence](images/back.png) |
 
 One USB-C power supply feeds eight runs of 5 V, each ending in an [LMB adapter board](https://github.com/erikbuild/lmb-adapter-board) that plugs into Light My Bricks lights. A second board can be linked on, so one supply feeds sixteen runs.
 

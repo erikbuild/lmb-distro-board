@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from kicad_project import overlapping_silkscreen, read_board_texts
+from kicad_project import overlapping_silkscreen, read_board_texts, read_open_hardware_logos
 
 BOARD = """(kicad_pcb
 	(setup
@@ -64,6 +64,22 @@ class ReadBoardTexts(unittest.TestCase):
     def test_a_label_that_cannot_be_read_is_reported(self):
         with self.assertRaises(ValueError):
             self.read(outlined_label("OUT >", "106 77.5", "B.SilkS").replace("(at 106 77.5)", ""))
+
+
+class ReadOpenHardwareLogos(unittest.TestCase):
+    def read(self, extra=""):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "board.kicad_pcb"
+            path.write_text(BOARD % extra)
+            return read_open_hardware_logos(path)
+
+    def test_a_board_without_the_logo_has_none(self):
+        self.assertEqual(self.read(), [])
+
+    def test_the_logo_is_found_with_its_side_and_position(self):
+        logo = ('\t(footprint "Symbol:OSHW-Symbol_6.7x6mm_SilkScreen"\n\t\t(layer "B.Cu")\n\t\t(uuid "1")\n'
+                '\t\t(at 110 70 180)\n\t\t(property "Reference" "LOGO1"\n\t\t\t(at 0 0 0)\n\t\t)\n\t)\n')
+        self.assertEqual(self.read(logo), [(10, 10, "B.Cu")])
 
 
 def violation(kind, *descriptions):

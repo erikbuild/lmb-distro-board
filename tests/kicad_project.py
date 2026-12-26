@@ -55,6 +55,11 @@ def export_part_models(references, directory):
         return dict(zip(references, pool.map(lambda reference: export_part_model(reference, directory), references)))
 
 
+def read_origin(board):
+    """Returns the board's drill/place origin, which the fabrication files use as (0, 0)."""
+    return tuple(map(float, re.search(r"\(aux_axis_origin ([-\d.]+) ([-\d.]+)\)", board).groups()))
+
+
 def read_outlined_labels(board):
     """Returns (reference, text, x, y, layer) for the labels drawn as outlines.
 
@@ -83,12 +88,20 @@ def overlapping_silkscreen(violation):
 def read_board_texts(path):
     """Returns the board's own texts as (text, x, y, layer), positioned like the fabrication files."""
     board = path.read_text()
-    origin_x, origin_y = map(float, re.search(r"\(aux_axis_origin ([-\d.]+) ([-\d.]+)\)", board).groups())
+    origin_x, origin_y = read_origin(board)
     texts = re.findall(r'\(gr_text "([^"]*)"\s+\(at ([-\d.]+) ([-\d.]+)(?: [-\d.]+)?\)\s+\(layer "([^"]+)"', board)
     labels = [label[1:] for label in read_outlined_labels(board)]
     if len(texts) != board.count("(gr_text ") or len(labels) != board.count('(property "KOBEE_STUDIO_DATA" '):
         raise ValueError(f"{path.name}: unsupported text format")
     return [(text, float(x) - origin_x, origin_y - float(y), layer) for text, x, y, layer in texts + labels]
+
+
+def read_open_hardware_logos(path):
+    """Returns the open source hardware logos on the board as (x, y, layer), positioned like the fabrication files."""
+    board = path.read_text()
+    origin_x, origin_y = read_origin(board)
+    logos = re.findall(r'\(footprint "Symbol:OSHW-[^"]*"\s+\(layer "([^"]+)"\)\s+\(uuid "[^"]+"\)\s+\(at ([-\d.]+) ([-\d.]+)', board)
+    return [(float(x) - origin_x, origin_y - float(y), layer) for layer, x, y in logos]
 
 
 def export_footprint_copper(path, directory):

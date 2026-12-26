@@ -9,7 +9,9 @@ from pathlib import Path
 
 from design import ASSEMBLED_PARTS, HAND_SOLDERED_PARTS, NETS, TERMINALS, pins
 from fab_geometry import extent, read_drills, read_gerber, read_gerber_pads
-from kicad_project import BOARD, export_fabrication_files, export_part_models, read_board_texts
+from kicad_project import (
+    BOARD, export_fabrication_files, export_part_models, read_board_texts, read_open_hardware_logos,
+)
 
 LARGEST_BOARD = (70, 50)
 
@@ -90,6 +92,11 @@ class Layout(unittest.TestCase):
             for part, points in self.models.items():
                 xs, ys, _ = zip(*points)
                 self.assertFalse(is_inside(place, (min(xs), min(ys), max(xs), max(ys))), f"{text} is under {part}")
+
+    def test_the_open_hardware_logo_is_on_the_back(self):
+        logos = read_open_hardware_logos(BOARD)
+        self.assertEqual([layer for _, _, layer in logos], ["B.Cu"])
+        self.assertTrue(is_inside(logos[0][:2], self.outline))
 
     def test_wire_openings_face_the_nearest_edge(self):
         for part in sorted(TERMINALS | {"J1"}):
