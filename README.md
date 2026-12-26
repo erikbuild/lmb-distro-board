@@ -1,6 +1,8 @@
 # LMB distro board
 
-![3D render of the board: USB-C and the IN terminal on the left, the fuse holder in the middle, outputs 1 to 4 along the top, 5 to 8 along the bottom, and the OUT terminal on the right](images/board.png)
+| Front | Back |
+|---|---|
+| ![3D render of the front: USB-C and the IN terminal on the left, the fuse holder in the middle, outputs 1 to 4 along the top, 5 to 8 along the bottom, and the OUT terminal on the right](images/front.png) | ![3D render of the back: the project's address, the author and the licence are printed in a box](images/back.png) |
 
 One USB-C power supply feeds eight runs of 5 V, each ending in an [LMB adapter board](https://github.com/erikbuild/lmb-adapter-board) that plugs into Light My Bricks lights. A second board can be linked on, so one supply feeds sixteen runs.
 
@@ -34,7 +36,7 @@ A 2 A fuse with a 2 A supply could blow in normal use, because fuses are normall
 | `LMBDistroBoard.kicad_pro` | The project. Open this in KiCad 10. |
 | `LMBDistroBoard.kicad_sym`, `LMBDistroBoard.pretty/` | Symbol and footprint for U1, drawn from TI's datasheet |
 | `LMBDistroBoard.3dshapes/` | 3D models of U1 and the USB-C connector, simplified shapes drawn for this project |
-| `images/` | The render above |
+| `images/` | The renders above |
 
 ## Ordering assembled boards from JLCPCB
 
@@ -58,11 +60,22 @@ JLCPCB does not solder these:
 
 The openings of the terminal blocks face the edges of the board.
 
-## Updating the render
+## Updating the renders
 
 ```bash
-/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli pcb render --quality user --perspective --rotate "'-20,0,-12'" --width 1600 --height 1100 --output images/board.png LMBDistroBoard.kicad_pcb
+/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli pcb render --quality user --perspective --rotate "'-20,0,-12'" --width 1600 --height 1100 --output images/front.png LMBDistroBoard.kicad_pcb
+/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli pcb render --quality user --perspective --side bottom --rotate "'-20,0,12'" --width 1600 --height 1100 --output images/back.png LMBDistroBoard.kicad_pcb
 ```
+
+## Licence
+
+Copyright Erik Reynolds 2026.
+
+This source describes Open Hardware and is licensed under the CERN-OHL-W v2.
+
+You may redistribute and modify this source and make products using it under the terms of the [CERN-OHL-W v2](LICENSE). This source is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE. Please see the CERN-OHL-W v2 for applicable conditions.
+
+Source location: https://github.com/erikbuild/lmb-distro-board
 
 ## Third-party parts
 
