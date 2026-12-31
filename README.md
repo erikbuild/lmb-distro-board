@@ -3,6 +3,7 @@
 [![OSHWA certified, US002896](https://img.shields.io/badge/OSHWA%20certified-US002896-16855B)](https://certification.oshwa.org/us002896.html)
 [![Licence, CERN-OHL-W v2](https://img.shields.io/badge/licence-CERN--OHL--W%20v2-6F42C1)](LICENSE)
 [![KiCad 10](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)](#files)
+[![Support Erik on Ko-fi](https://img.shields.io/badge/Support-Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/erikbuild)
 
 | Front | Back |
 |---|---|
