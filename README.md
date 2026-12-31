@@ -1,8 +1,12 @@
-# LMB distro board
+# LMB Distro Board
+
+[![OSHWA certified, US002896](https://img.shields.io/badge/OSHWA%20certified-US002896-16855B)](https://certification.oshwa.org/us002896.html)
+[![Licence, CERN-OHL-W v2](https://img.shields.io/badge/licence-CERN--OHL--W%20v2-6F42C1)](LICENSE)
+[![KiCad 10](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)](#files)
 
 | Front | Back |
 |---|---|
-| ![3D render of the front: USB-C and the IN terminal on the left, the fuse holder in the middle, outputs 1 to 4 along the top, 5 to 8 along the bottom, and the OUT terminal on the right](images/front.png) | ![3D render of the back: the open source hardware gear, and a box with the project's address, the author and the licence](images/back.png) |
+| ![3D render of the front: USB-C and the IN terminal on the left, the fuse holder in the middle, outputs 1 to 4 along the top, 5 to 8 along the bottom, and the OUT terminal on the right](images/front.png) | ![Back of the board with the OSHWA certification mark US002896 and the open source hardware gear above the project address, author and licence](images/back.png) |
 
 One USB-C power supply feeds eight runs of 5 V, each ending in an [LMB adapter board](https://github.com/erikbuild/lmb-adapter-board) that plugs into Light My Bricks lights. A second board can be linked on, so one supply feeds sixteen runs.
 
@@ -34,9 +38,10 @@ A 2 A fuse with a 2 A supply could blow in normal use, because fuses are normall
 | Path | Contents |
 |---|---|
 | `LMBDistroBoard.kicad_pro` | The project. Open this in KiCad 10. |
-| `LMBDistroBoard.kicad_sym`, `LMBDistroBoard.pretty/` | Symbol and footprint for U1, drawn from TI's datasheet |
+| `LMBDistroBoard.kicad_sym` | Symbol for U1, drawn from TI's datasheet |
+| `LMBDistroBoard.pretty/` | Footprint for U1, drawn from TI's datasheet, and [OSHWA's silkscreen footprint](https://github.com/oshwa/certification-mark/tree/master/eda/kicad) |
 | `LMBDistroBoard.3dshapes/` | 3D models of U1 and the USB-C connector, simplified shapes drawn for this project |
-| `images/` | The renders above |
+| `images/` | Board renders and the OSHWA certification mark |
 
 ## Ordering assembled boards from JLCPCB
 
@@ -88,6 +93,12 @@ All parts are standard parts from other makers, with public datasheets. JLCPCB s
 /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli pcb render --quality user --perspective --rotate "'-20,0,-12'" --width 1600 --height 1100 --output images/front.png LMBDistroBoard.kicad_pcb
 /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli pcb render --quality user --perspective --side bottom --rotate "'-20,0,12'" --width 1600 --height 1100 --output images/back.png LMBDistroBoard.kicad_pcb
 ```
+
+## Certification
+
+<a href="https://certification.oshwa.org/us002896.html"><img align="right" width="180" src="images/oshwa-US002896.svg" alt="Certified open source hardware, US002896"></a>
+
+The Open Source Hardware Association (OSHWA) certified revision 2026.12.25 as open source hardware on 28 December 2026. The [mark](https://certification.oshwa.org/mark-usage.html) on the back shows the board's certification ID, [US002896](https://certification.oshwa.org/us002896.html).
 
 ## Licence
 

@@ -4,13 +4,14 @@
 import math
 import tempfile
 import unittest
+import xml.etree.ElementTree as ElementTree
 from collections import Counter
 from pathlib import Path
 
 from design import ASSEMBLED_PARTS, HAND_SOLDERED_PARTS, NETS, TERMINALS, pins
 from fab_geometry import extent, read_drills, read_gerber, read_gerber_pads
 from kicad_project import (
-    BOARD, export_fabrication_files, export_part_models, read_board_texts, read_open_hardware_logos,
+    BOARD, export_fabrication_files, export_part_models, read_board_texts, read_open_hardware_logos, run_kicad,
 )
 
 LARGEST_BOARD = (70, 50)
@@ -97,6 +98,14 @@ class Layout(unittest.TestCase):
         logos = read_open_hardware_logos(BOARD)
         self.assertEqual([layer for _, _, layer in logos], ["B.Cu"])
         self.assertTrue(is_inside(logos[0][:2], self.outline))
+
+    def test_oshwa_certification_id_is_printed_on_the_back(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "back.svg"
+            run_kicad("pcb", "export", "svg", "--mode-single", "--layers", "B.SilkS",
+                      "--exclude-drawing-sheet", "--output", path, BOARD)
+            labels = [item.text for item in ElementTree.parse(path).findall(".//{*}text")]
+        self.assertEqual(labels.count("US002896"), 1)
 
     def test_wire_openings_face_the_nearest_edge(self):
         for part in sorted(TERMINALS | {"J1"}):
